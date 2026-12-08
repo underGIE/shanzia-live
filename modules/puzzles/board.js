@@ -3,6 +3,25 @@ export const coordinate = (row, col) => `${row},${col}`;
 export const normalize = (value) => Array.from(value, (c) => finals[c] || c.toUpperCase()).join('');
 export const isMark = (c) => /^['׳’]$/.test(c);
 
+// Recommend another unsolved board from this room. Ties keep the authored board order.
+export function nextPuzzle(books, completed, currentId) {
+  const answerKey = (clue) => normalize(clue.answer).replace(/[^A-Zא-ת]/gu, '');
+  const seen = new Set(
+    books.filter((book) => completed.has(book.id)).flatMap((book) => book.clues.map(answerKey)),
+  );
+  let best = null;
+  let bestOverlap = Infinity;
+  for (const book of books) {
+    if (book.id === currentId || completed.has(book.id)) continue;
+    const overlap = new Set(book.clues.map(answerKey).filter((answer) => seen.has(answer))).size;
+    if (overlap < bestOverlap) {
+      best = book;
+      bestOverlap = overlap;
+    }
+  }
+  return best;
+}
+
 export function tokenize(text, latin) {
   const tokens = [];
   for (const letter of String(text).normalize('NFC')) {

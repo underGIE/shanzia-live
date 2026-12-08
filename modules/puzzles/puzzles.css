@@ -375,7 +375,17 @@
     font-size: 0.75rem;
   }
   .pz-library {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+  }
+  .pz-library label {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .pz-library [data-next-book] {
+    justify-self: start;
+    font-size: 0.8rem;
   }
   .pz-clue p {
     font-size: 0.95rem;
@@ -458,4 +468,12 @@
 }
 .pz-audio summary {
   min-height: 0;
+}
+.pz-credit {
+  margin-block: 1.25rem 0.3rem;
+  font-size: 0.82rem;
+}
+.pz-credit a {
+  color: var(--pz-sub);
+  text-underline-offset: 0.2em;
 }
