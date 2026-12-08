@@ -1,0 +1,31 @@
+# Shanzia
+
+Explore a pixel-art Kingston, build a reggae arrangement, perform and take it to the dub studio. The interface is in Hebrew. An iPhone in portrait orientation is a good place to start.
+
+[Play Shanzia](https://undergie.github.io/shanzia-live/) · [Main stage](https://undergie.github.io/shanzia-live/#stage) · [Studio](https://undergie.github.io/shanzia-live/#studio) · [CROSSTUNE](https://undergie.github.io/shanzia-live/#crosstune)
+
+## Run locally
+
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` and open [the local game](http://127.0.0.1:8000/). Use HTTPS on other devices. A tap starts audio. The production game runs from static files.
+
+## Project layout
+
+- `public/modules/world/` contains the map, six residents, quests, fishing, travel and the licensed photo gallery.
+- `public/modules/music/` contains the live audio transport, stage, studio and jukebox.
+- `public/modules/puzzles/` contains the board generator, Hebrew crossword and arrow grids, song boards and original listening cues.
+- `public/modules/culture/` contains the Kingston cinema. The YouTube player loads after the viewer selects a film.
+- `public/modules/social/` contains trivia, the daily challenge and the public score reader.
+- `public/data/` contains the quiz bank and record notes. `public/assets/` contains interface art and game record sleeves.
+- `checks/` contains maintainer checks. Run `npm run check` with Node 22 or newer. The optional browser audio test uses Playwright and can be run with `node checks/music.cjs` when Playwright and Chromium are available.
+
+## Player data and public scores
+
+Player nicknames, songs, progress and rewards are saved on the current browser. The first nickname keeps the guest save. At the end of a daily round a player can open a prefilled issue, sign in on GitHub and explicitly publish the five answer positions under their GitHub name. The honor-system leaderboard reads public issues, recalculates each score and uses the first valid submission per account and UTC day. Clearing browser data clears local progress. GitHub's API limits can temporarily affect the public results.
+
+## Music, images and cultural sources
+
+The stage and listening exercises synthesize original music in the browser. The song crossword links to individual Apple Music tracks. Each photograph carries its creator, licence and original file page in the gallery and in [gallery.json](public/modules/world/gallery.json). Project pixel art and album illustrations are separate from those photographs. The cinema embeds official UNESCO films. [Reggae music of Jamaica](https://www.unesco.org/archives/multimedia/document-4760) · [Maroon heritage of Moore Town](https://ich.unesco.org/en/lists?RL=00053) · [Kingston Creative](https://kingstoncreative.org/sounds-of-the-city-tour/)
+
+## Release
+
+Run the checks and commit on `main`. The Pages source is the root of the `gh-pages` branch, which contains the exact contents of `public/`. Update it with `git subtree push --prefix=public origin gh-pages`. Check the published site after GitHub Pages finishes building.

@@ -1,0 +1,9 @@
+{
+  "name": "shanzia-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --test checks/game.test.mjs && node checks/release.mjs"
+  }
+}

@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+*.p12
+test-results/
+playwright-report/
