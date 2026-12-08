@@ -28,7 +28,7 @@ const server = http.createServer(async (req,res)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:'+server.address().port);
-    await page.locator('.mu-performer img').first().waitFor();
+    await page.locator('.mu-performer').first().waitFor();
     assert.equal(await page.locator('.mu-performer').count(),6);
     await page.waitForFunction(()=>[...document.querySelectorAll('.mu-performer canvas')].every(c=>c._frames?.length===3));
     assert(await page.evaluate(()=>[...document.querySelectorAll('.mu-performer canvas')].every(c=>c._frames[0].data.some((v,i)=>v!==c._frames[1].data[i]))));
@@ -55,6 +55,22 @@ const server = http.createServer(async (req,res)=>{
     if(process.env.SHANZIA_SHOTS){await page.locator('.mu-heading').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.SHANZIA_SHOTS,'stage-live.png')});}
     await click('play');await click('save');
     assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('music.stage')).bars.some(b=>b.fills.length>0)));
+    await range('bpm',130);
+    for(const part of await page.locator('[data-action=select-section]').all()){
+      await part.tap();await page.selectOption('[data-select=bars]','1');
+    }
+    await click('play');await page.waitForSelector('.mu-live .mu-on');
+    await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const clock=document.querySelector('.mu-clock');let beat=-1,claps=0;
+      const timeout=setTimeout(()=>{observer.disconnect();reject(Error('No beat callbacks'));},7000);
+      const observer=new MutationObserver(()=>{
+        const n=[...clock.children].findIndex(el=>el.classList.contains('mu-on'));
+        if(n===beat||n<0)return;beat=n;document.querySelector('[data-action=clap]').click();
+        if(++claps>=4){clearTimeout(timeout);observer.disconnect();resolve();}
+      });observer.observe(clock,{attributes:true,subtree:true});
+    }));
+    await page.waitForFunction(()=>window.events.some(e=>e[0]==='music-set'),{},{timeout:15000});
+    assert(await page.evaluate(()=>window.events.some(e=>e[0]==='music-pulse')));
     await click('exit');assert.equal(await page.evaluate(()=>window.route),'map');
 
     await page.evaluate(()=>window.openMusic('studio'));await layout();
@@ -89,8 +105,25 @@ const server = http.createServer(async (req,res)=>{
     assert.deepEqual(header.slice(0,4),['RIFF',1,32000,16]);assert(header[4]>100000);
 
     await click('voice-discard');assert.equal(await page.locator('.mu-booth audio').count(),0);
+    // A late permission reply cannot reopen a recorder after the page was hidden.
+    await page.evaluate(()=>{const real=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia=async constraints=>{
+        const stream=await real(constraints);
+        await new Promise(resolve=>{window.releasePermission=resolve;});
+        return stream;
+      };window.restoreCapture=()=>{navigator.mediaDevices.getUserMedia=real;};});
+    await click('voice-start');await page.waitForFunction(()=>typeof window.releasePermission==='function');
+    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));window.releasePermission();});
+    await page.waitForFunction(()=>window.testAudioTracks.every(t=>t.readyState==='ended'));
+    await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));window.restoreCapture();});
+    await click('voice-start');await page.waitForFunction(()=>document.querySelector('[data-action=voice-stop]')?.textContent.includes('עצירת'));
+    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+    await page.waitForFunction(()=>window.testAudioTracks.every(t=>t.readyState==='ended'));
+    await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
     await click('to-stage');assert.equal(await page.evaluate(()=>window.route),'stage');
     await page.evaluate(()=>window.openMusic('stage'));assert((await page.locator('.mu-status').innerText()).includes('האולפן'));
+    await page.emulateMedia({reducedMotion:'reduce'});await click('play');await page.waitForSelector('.mu-live .mu-on');await page.waitForTimeout(350);
+    assert(await page.evaluate(()=>[...document.querySelectorAll('.mu-performer canvas')].every(c=>c._pose===0)));
     await page.evaluate(()=>window.openMusic('jukebox'));await layout();
     assert.equal(await page.locator('.mu-records [data-action=cut]').count(),13);
     await page.locator('[data-action=cut][data-index="-1"]').tap();assert((await page.locator('.mu-turntable h2').innerText()).includes('הסט שלי'));
@@ -121,6 +154,6 @@ const server = http.createServer(async (req,res)=>{
     assert(stats.mix.rms>.015 && stats.mix.peak<1,'Mixed WAV must have headroom and signal');
     assert.equal(stats.silence.peak,0);for(const [id,stem] of Object.entries(stats.stems))assert(stem.rms>.0005,id+' silent');
     assert.deepEqual(stats.kick,[[8],[0,8,14],[0,4,8,12]]);assert.deepEqual(errors,[]);
-    console.log('Music room UI, storage, audio export, all six stems, 5 challenges, 12 distinct house scores, 3 drum rhythms, local microphone and cleanup passed.');console.log(JSON.stringify(stats));
+    console.log('Music room UI, storage, audio export, all six stems, 5 challenges, 12 distinct house scores, 3 drum rhythms, local microphone, late permission/hidden cleanup and reduced motion passed.');console.log(JSON.stringify(stats));
   }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

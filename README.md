@@ -11,7 +11,7 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --di
 ## Project layout
 
 - `public/modules/world/` contains the map, six residents, quests, fishing, travel and the licensed photo gallery.
-- `public/modules/music/` contains the live audio transport, stage, studio and jukebox.
+- `public/modules/music/` contains the live audio transport, stage, studio and jukebox. [Music controls and tests](MUSIC.md).
 - `public/modules/puzzles/` contains the board generator, Hebrew crossword and arrow grids, song boards and original listening cues.
 - `public/modules/culture/` contains the Kingston cinema. The YouTube player loads after the viewer selects a film.
 - `public/modules/social/` contains trivia, the daily challenge and the public score reader.
@@ -24,7 +24,7 @@ Player nicknames, songs, progress and rewards are saved on the current browser. 
 
 ## Music, images and cultural sources
 
-The stage and listening exercises synthesize original music in the browser. The song crossword links to individual Apple Music tracks. Each photograph carries its creator, licence and original file page in the gallery and in [gallery.json](public/modules/world/gallery.json). Project pixel art and album illustrations are separate from those photographs. The cinema embeds official UNESCO films. [Reggae music of Jamaica](https://www.unesco.org/archives/multimedia/document-4760) · [Maroon heritage of Moore Town](https://ich.unesco.org/en/lists?RL=00053) · [Kingston Creative](https://kingstoncreative.org/sounds-of-the-city-tour/)
+The stage and listening exercises synthesize original music in the browser. The song crossword links to individual Apple Music tracks. [Puzzle editorial sources](public/modules/puzzles/sources.html). Each photograph carries its creator, licence and original file page in the gallery and in [gallery.json](public/modules/world/gallery.json). Project pixel art and album illustrations are separate from those photographs. The cinema embeds official UNESCO films. [Reggae music of Jamaica](https://www.unesco.org/archives/multimedia/document-4760) · [Maroon heritage of Moore Town](https://ich.unesco.org/en/lists?RL=00053) · [Kingston Creative](https://kingstoncreative.org/sounds-of-the-city-tour/)
 
 ## Release
 

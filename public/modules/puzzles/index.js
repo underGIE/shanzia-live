@@ -1,6 +1,15 @@
 import { puzzles } from './data.js';
 import { earPuzzle, makeCuePlayer } from './ear.js';
-import { arrowGlyph, buildBoard, clueStub, coordinate, isMark, normalize, tokenize } from './board.js';
+import {
+  arrowGlyph,
+  buildBoard,
+  clueStub,
+  coordinate,
+  isMark,
+  nextPuzzle,
+  normalize,
+  tokenize,
+} from './board.js';
 
 const rooms = {
   crossword: {
@@ -39,7 +48,7 @@ export function mountPuzzles(root, ctx, mode = 'crossword') {
   panel.lang = 'he';
   root.replaceChildren(panel);
   panel.innerHTML = `<header class="pz-header"><div><span class="pz-venue" lang="en"></span><h1></h1></div><button type="button" data-exit>חזרה למפה</button></header>
-    <div class="pz-library"><label>בחירת לוח<select data-book></select></label><span data-series></span></div>
+    <div class="pz-library"><label>בחירת לוח<select data-book></select></label><button type="button" data-next-book></button><span data-series></span></div>
     <div class="pz-ear-entry" hidden><span>חידת שמיעה מקורית · 8 צלילים</span><button type="button" data-ear>♪ מהאוזן</button></div>
     <div class="pz-layout"><div class="pz-play"><div class="pz-clue" aria-live="polite" aria-atomic="true"><div><strong data-number></strong><small data-count></small></div><p data-prompt></p></div>
       <div class="pz-audio" hidden><button type="button" data-play>▶ השמעת הצליל</button><details><summary>תיאור הצליל</summary><p data-description></p></details></div>
@@ -51,8 +60,10 @@ export function mountPuzzles(root, ctx, mode = 'crossword') {
        <div class="pz-confirm" hidden><p>להציג את התשובה להגדרה שבחרת?</p><button type="button" data-yes>כן, להציג</button><button type="button" data-no>להמשיך לפתור</button></div>
        <div class="pz-live" role="status" aria-live="polite"></div>
        <div class="pz-music" hidden><button type="button" data-language></button><details data-track-box><summary>רמז והאזנה לשיר</summary><bdi data-artist></bdi><a data-track target="_blank" rel="noopener noreferrer">פתיחת השיר ב־Apple Music ↗</a><small data-disclosure>עמוד השיר מציג את שמו.</small></details></div>
-       <details class="pz-keys"><summary></summary><div></div></details></div></div>`;
+       <details class="pz-keys"><summary></summary><div></div></details></div></div>
+    <footer class="pz-credit"><a data-sources target="_blank" rel="noopener">מקורות וקרדיטים לחידות ↗</a></footer>`;
   const $ = (selector) => panel.querySelector(selector);
+  $('[data-sources]').href = new URL('./sources.html', import.meta.url).href;
   $('h1').textContent = room.title;
   $('.pz-venue').textContent = room.venue;
   $('[data-help]').textContent = room.help;
@@ -112,6 +123,17 @@ export function mountPuzzles(root, ctx, mode = 'crossword') {
       chooser.options[i].textContent = book.title + (done.has(book.id) ? ' ✓' : '');
     });
     $('[data-series]').textContent = `${done.size} מתוך ${books.length} לוחות פתורים`;
+    const next = nextPuzzle(books, done, puzzle.id);
+    const button = $('[data-next-book]');
+    button.hidden = !next;
+    if (next) {
+      button.textContent = `הלוח הבא · ${next.title}`;
+      button.title = 'לוח שטרם נפתר ובו כמה שפחות תשובות מהלוחות שכבר פתרת כאן';
+      button.onclick = () => {
+        load(next.id);
+        chooser.focus({ preventScroll: true });
+      };
+    }
   }
   const matches = (k) => normalize(values[k] || '') === board.cells.get(k).solution;
   function persist() {

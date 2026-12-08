@@ -25,8 +25,8 @@ export function rankedRows(issues,bank,date){
   return [...byUser.values()].sort((a,b)=>b.score-a.score||a.number-b.number);
 }
 let saved;
-export async function loadBoard(bank,date,signal){
-  if(saved&&saved.date===date&&Date.now()-saved.at<60000)return saved.value;
+export async function loadBoard(bank,date,signal,refresh=false){
+  if(!refresh&&saved&&saved.date===date&&Date.now()-saved.at<60000)return saved.value;
   const issues=[];
   for(let page=1;page<=10;page++){
     const url=new URL('https://api.github.com/repos/'+project+'/issues');
