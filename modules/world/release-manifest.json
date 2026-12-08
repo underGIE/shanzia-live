@@ -1,0 +1,191 @@
+{
+  "module": "Kingston world",
+  "entry": "index.js",
+  "modes": [
+    "map",
+    "fishing",
+    "flights",
+    "legends"
+  ],
+  "assets": {
+    "atlas": "Project-created pixel sprites selected from the public Shanzia game art; 111 atlas entries.",
+    "text": "Shanzia public map, missions, fish and travel collections.",
+    "gallery": "21 public cultural photographs. Original file-page creator and licence checked against Wikimedia Commons imageinfo extmetadata on 2026-12-08. Downscaled native JPEGs, no further pixel edits. Attribution is displayed on each card.",
+    "galleryCredits": "gallery.json"
+  },
+  "counts": {
+    "mapTiles": [
+      12,
+      19
+    ],
+    "landmarks": 9,
+    "residents": 6,
+    "publicMissions": 8,
+    "fishSpecies": 12,
+    "destinations": 16,
+    "travelQuestions": 160,
+    "photographs": 21
+  },
+  "files": [
+    {
+      "path": "atlas.json",
+      "bytes": 3993,
+      "sha256": "8d614193aec2201ab9a8baab2d677773f7bf504929684e1907fdcc7d3bb2a217"
+    },
+    {
+      "path": "destinations.json",
+      "bytes": 72809,
+      "sha256": "32b1057769ddea07def5a84989c7a56ab457d7b759e9800e4d604d74565e6e77"
+    },
+    {
+      "path": "gallery.json",
+      "bytes": 12791,
+      "sha256": "f5fd9054d3f87a530be96431cfe294afff343bb70acb96cc76b703e52120b8ad"
+    },
+    {
+      "path": "index.js",
+      "bytes": 1154,
+      "sha256": "d9ec72f9c3da02a23b6ae076fb74e451981731da9e6ca0c6403c07fdc1edb061"
+    },
+    {
+      "path": "kingston.png",
+      "bytes": 133591,
+      "sha256": "dc5c89417774787d5d4d51ec1ecbf16253eed6d450c4ec25f9112d541f7b37ec"
+    },
+    {
+      "path": "map.js",
+      "bytes": 13250,
+      "sha256": "ee8ec97ffac58a9b12c4cc489aa9dab10fcafe6efc4a14506160906f854eb561"
+    },
+    {
+      "path": "photographs/aba_shanti_leicester_2013.jpg",
+      "bytes": 219551,
+      "sha256": "d976bec31e69ce25b38865fc59672b2c5d486e2b9c98b896d4156d35e790e652"
+    },
+    {
+      "path": "photographs/barrington_levy_geel_2018.jpg",
+      "bytes": 242084,
+      "sha256": "7a6faefdc84cca3ee49f6527529d373055306e7d4996da4ea31a31ae3bd30292"
+    },
+    {
+      "path": "photographs/barrington_levy_stockholm_2009.jpg",
+      "bytes": 276191,
+      "sha256": "da23b37008eb487b703c556e338906ffb9cd625f1a4ddc7996c4604c92e70b45"
+    },
+    {
+      "path": "photographs/black_art_vinyl.jpg",
+      "bytes": 229475,
+      "sha256": "cc1dc39d6bbc37974a7cfba15cd2611bcf7a562c51186585952d02f6baf57adb"
+    },
+    {
+      "path": "photographs/coxsone_dodd_corner.jpg",
+      "bytes": 244561,
+      "sha256": "568d8323f24cf667bde630443e89b7b2ef94d0ece421d590846d2076e79d9801"
+    },
+    {
+      "path": "photographs/culture_yard_trenchtown.jpg",
+      "bytes": 266633,
+      "sha256": "5c2b3611953ab2f142e2cfaeb60001178c43ca76cbb719edeae108d8d01ecb46"
+    },
+    {
+      "path": "photographs/dennis_brown_paris_1980.jpg",
+      "bytes": 223260,
+      "sha256": "cb5d74ba00e87b02970640306dbcd6a639e4b30e2561e448a2616f235b0c640f"
+    },
+    {
+      "path": "photographs/eek_a_mouse_band_2006.jpg",
+      "bytes": 254266,
+      "sha256": "5be7f08c819a4ef4e45a0ede416121f7bc257d63a0d491fd923840434da76766"
+    },
+    {
+      "path": "photographs/eek_a_mouse_stockholm_2006.jpg",
+      "bytes": 252150,
+      "sha256": "8349369e6f16f7714ffc33a8af9f27fc9ce4acf8d01525bb2f082cbd094790a6"
+    },
+    {
+      "path": "photographs/gregory_isaacs_negril_sign.jpg",
+      "bytes": 262064,
+      "sha256": "a24964e52d9a6fd0bc3185fd0b1663b0201957011c45b5919acb5f37c019cb24"
+    },
+    {
+      "path": "photographs/gregory_isaacs_snwmf_2010.jpg",
+      "bytes": 252993,
+      "sha256": "312c25e6ad2e69bdbc3a87e43fc4ffab51a532dd512f1100bd1eeaa9e34db32b"
+    },
+    {
+      "path": "photographs/i_threes_dublin_1980.jpg",
+      "bytes": 274862,
+      "sha256": "1b86ab756ead1f0d08a33b3ebee5c8880c940c1c8fb7e71fce77b21f4f9a1301"
+    },
+    {
+      "path": "photographs/lee_perry_2007.jpg",
+      "bytes": 252922,
+      "sha256": "8105c12ce3a1cb303b320de7d9a87c89216301401bd99496bf704fa2d948879a"
+    },
+    {
+      "path": "photographs/mastering_lathe.jpg",
+      "bytes": 306024,
+      "sha256": "1c799215cfa202e9e2bb23e2f9c8c8a4f559a7c05878a902f9f1c0dd0c89a40b"
+    },
+    {
+      "path": "photographs/notting_hill_2007.jpg",
+      "bytes": 302909,
+      "sha256": "f64235777d10b901cd56f320dc77aadc6ac5f556a9600d0876d8d4c03a22ea8f"
+    },
+    {
+      "path": "photographs/peter_tosh_robbie_1978.jpg",
+      "bytes": 290767,
+      "sha256": "341e98b78a18b23ed80459b1a68c05227eb5ad7079f079408b9114717a4deeb3"
+    },
+    {
+      "path": "photographs/reggae_vinyl_records.jpg",
+      "bytes": 306446,
+      "sha256": "3658624f56a51e1730342895391a9e5404840a9983bc15e480a7c49a1a7a64d1"
+    },
+    {
+      "path": "photographs/sound_system_setup.jpg",
+      "bytes": 299958,
+      "sha256": "f0784b4f298dbf1f1f1421a750fbf6b6d60a9e3d029e61884fbd16e183c7cf2e"
+    },
+    {
+      "path": "photographs/studio_one_sign.jpg",
+      "bytes": 274971,
+      "sha256": "c1c34aab4a178d68913ba8b00d06ff57fbc8fb3115ab25520b0955ac11d5ca4f"
+    },
+    {
+      "path": "photographs/yellowman_2018.jpg",
+      "bytes": 250454,
+      "sha256": "3461ac476b7f9fb20f837563d3abedfe6720a9f1ca80b95e7d071a1b3d3f6402"
+    },
+    {
+      "path": "photographs/yellowman_bersenbruck_2007.jpg",
+      "bytes": 177042,
+      "sha256": "8a42226594c2b93ec63284be1e5379ebdfc28f463541fbee9c60556dba6aa262"
+    },
+    {
+      "path": "pier.js",
+      "bytes": 7690,
+      "sha256": "fdd6b3d2277b2adea778728cccdfe18b1b57d1e13ff7160b4a1276b327531f3d"
+    },
+    {
+      "path": "shared.js",
+      "bytes": 2069,
+      "sha256": "55381dbf35b106d6e8ddf602c0566d4d706bc84977feb2c6a94c3a649f7bc9c0"
+    },
+    {
+      "path": "travel.js",
+      "bytes": 6536,
+      "sha256": "fd3e5d7856e6900c892f74268b74b1beebe59fa31252387077fa379f2a2d29ee"
+    },
+    {
+      "path": "world.css",
+      "bytes": 7196,
+      "sha256": "fbd49b308bbe08e46cf80b6dd35e44f8f2e216832189fe2266dc54469bdb953a"
+    },
+    {
+      "path": "world.json",
+      "bytes": 12151,
+      "sha256": "74ae83a426b2ad620e7a027c8996977bc2846ca5f5b77a949a21eec06f275354"
+    }
+  ]
+}
