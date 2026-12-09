@@ -243,12 +243,21 @@ export function mountMusic(root,ctx,mode='stage',entry='') {
     const trigger=dialog.dataset.trigger;dialog.close();dialog.remove();draw();
     if(focus)shell.querySelector(`[data-action="${trigger}"]`)?.focus({preventScroll:true});
   }
+  const visualViewport=window.visualViewport;
+  function positionNameForm(){
+    const dialog=shell.querySelector('.mu-dialog[data-kind="name"]');
+    if(!dialog || !visualViewport)return;
+    dialog.style.setProperty('--mu-viewport-top',visualViewport.offsetTop+'px');
+    dialog.style.setProperty('--mu-viewport-height',visualViewport.height+'px');
+  }
   function openDialog(kind,trigger) {
     let dialog=shell.querySelector('dialog');
     if(!dialog){dialog=document.createElement('dialog');dialog.className='mu-dialog';dialog.setAttribute('aria-labelledby','mu-dialog-title');shell.append(dialog);
       dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});}
+    dialog.dataset.kind=kind;
     dialog.dataset.trigger=trigger||dialog.dataset.trigger||'name';
     dialog.innerHTML=button('close-dialog','×','class="mu-dialog-close" aria-label="סגירה"')+dialogBody(model,mode,kind,!!ctx.shareSong);
+    positionNameForm();
     if(!dialog.open)dialog.showModal();
     const target=dialog.querySelector('[data-title]')||dialog.querySelector('h2');
     if(target.tagName==='H2')target.tabIndex=-1;
@@ -435,9 +444,13 @@ export function mountMusic(root,ctx,mode='stage',entry='') {
   function prefs(e){if(e.target.matches('details.mu-settings'))model.settings=e.target.open;}
   function hidden(){if(document.hidden){draft.flush();if(transport.playing||model.pending)transport.stop('interrupted');booth?.stop();booth?.player.pause();}}
   shell.addEventListener('submit',saveNamed);shell.addEventListener('click',click);shell.addEventListener('input',input);shell.addEventListener('change',change);shell.addEventListener('toggle',prefs,true);
+  visualViewport?.addEventListener('resize',positionNameForm);
+  visualViewport?.addEventListener('scroll',positionNameForm);
   document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',draft.flush);
   draw();
   return ()=>{draft.flush();window.removeEventListener('pagehide',draft.flush);disposed=true;observer?.disconnect();transport.stop();booth?.dispose();document.removeEventListener('visibilitychange',hidden);
     shell.removeEventListener('submit',saveNamed);shell.removeEventListener('click',click);shell.removeEventListener('input',input);shell.removeEventListener('change',change);shell.removeEventListener('toggle',prefs,true);
+    visualViewport?.removeEventListener('resize',positionNameForm);
+    visualViewport?.removeEventListener('scroll',positionNameForm);
     if(download)URL.revokeObjectURL(download);shell.remove();};
 }

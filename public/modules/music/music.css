@@ -42,3 +42,16 @@
 .mu-current-title{font-size:.9rem;max-width:52%;overflow-wrap:anywhere}
 
 .mu-section-count{font-weight:400;white-space:nowrap}.mu-room .mu-edit-record{display:block;margin-top:8px;background:#394c36;border-color:#a4b68b}.mu-turntable>div:last-child{min-width:0}.mu-turntable h2{overflow-wrap:anywhere}
+
+/* Safari keeps the layout viewport behind the keyboard. Anchor the naming form
+   within the visible area so the submit button stays above the input toolbar. */
+@media (max-width:700px), (max-height:500px){
+  .mu-dialog[data-kind="name"]{
+    position:fixed;
+    top:calc(var(--mu-viewport-top,0px) + 12px);
+    bottom:auto;
+    margin:0 auto;
+    max-height:calc(var(--mu-viewport-height,100dvh) - 28px);
+    overflow-y:auto;
+  }
+}
