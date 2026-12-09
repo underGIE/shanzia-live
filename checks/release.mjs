@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const allowed = new Set(['.html','.js','.css','.json','.webmanifest','.jpg','.png']);
-const binary = new Set(['.jpg','.png']);
+const binary = new Set(['.jpg','.png','.mp4']);
 const privateMaterial = /ContentPrivate|questions_thailand|\/Users\/[A-Za-z0-9_-]+\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{16,}|gh[pousr]_[a-zA-Z0-9]{30,}|sk-proj-[a-zA-Z0-9_-]{20,}/;
 const paths = new Set();
 let bytes = 0;
@@ -19,10 +19,15 @@ async function inspect(directory) {
     if (entry.isDirectory()) { await inspect(file); continue; }
     assert(entry.isFile(), 'Unexpected entry '+name);
     const suffix = path.extname(name);
-    assert(allowed.has(suffix) || name==='.nojekyll','Unexpected public file '+name);
+    const introMovie = /^modules\/intro\/[a-z0-9-]+\.mp4$/.test(name);
+    assert(allowed.has(suffix) || introMovie || name==='.nojekyll','Unexpected public file '+name);
     const data = await readFile(file);
     bytes += data.byteLength;
     paths.add(name);
+    if (introMovie) {
+      assert(data.length < 3*1024*1024 && data.subarray(4,8).toString()==='ftyp', 'Unexpected opening film '+name);
+      assert(data.indexOf('moov')>0 && data.indexOf('moov')<data.indexOf('mdat'), 'Film metadata must precede frames '+name);
+    }
     if (binary.has(suffix)) continue;
     const source = data.toString('utf8');
     assert(!privateMaterial.test(source),'Private material marker in '+name);
