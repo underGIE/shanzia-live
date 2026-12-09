@@ -35,8 +35,7 @@ function makeGraph(context, song) {
   return graph;
 }
 
-function applyMix(g,song,initial=false) {
-  const time=g.context.currentTime;
+function applyMix(g,song,initial=false,time=g.context.currentTime) {
   const set=(param,value) => {
     if(initial) param.value=value;
     else param.setTargetAtTime(value,time,.014);
@@ -108,14 +107,17 @@ function playEvent(graph,event,time,sixteenth) {
       note('triangle',f*1.004,duration+.045,.22,.022); break;
   }
 }
-function schedule(graph,song,step,time,duration) {
-  const events=scoreStep(song,step);
+function schedule(graph,song,step,time,duration,prepared) {
+  const events=prepared?.events ?? scoreStep(song,step);
+  if(prepared?.mix)applyMix(graph,prepared.mix,false,time);
   const feel=step%2===1 ? song.swing*duration : 0;
   for (const event of events) playEvent(graph,event,time+feel,duration);
   return [...new Set(events.filter(e=>!song.tracks[e.id].muted && song.tracks[e.id].gain>.02).map(e=>e.id))];
 }
 
-export function makeTransport(getSong, onTick, onStop) {
+// A live arrangement can supply events and optional mix automation at the same
+// sample-clock time. Its visual state is released only when that step sounds.
+export function makeTransport(getSong, onTick, onStop, prepareStep) {
   let context=null, graph=null, timer=null, frame=null, clock=[], active=false, run=0, lastStep=-1, lastTick=null;
   function stop(reason='stopped') {
     const current=context;
@@ -140,7 +142,7 @@ export function makeTransport(getSong, onTick, onStop) {
       if(token!==run) return;
       if(ctx.state!=='running') throw Error('יש לגעת שוב בכפתור ההשמעה');
       graph=makeGraph(ctx,getSong()); active=true;
-      let step=0, next=ctx.currentTime+.055, end=Infinity;
+      let step=0, absoluteStep=0, next=ctx.currentTime+.055, end=Infinity;
       const pump=()=>{
         if(token!==run) return;
         const song=getSong(), total=Math.min(totalBars(song)*16,maxSteps), length=60/song.bpm/4;
@@ -151,8 +153,10 @@ export function makeTransport(getSong, onTick, onStop) {
             if(!repeat) { end=next+.45; next=Infinity; break; }
             step=0;
           }
-          const hits=schedule(graph,song,step,next,length);
-          clock.push({time:next,step,hits,length}); step++; next+=length;
+          const prepared=prepareStep?.(absoluteStep);
+          const hits=schedule(graph,song,step,next,length,prepared);
+          clock.push({time:next,step,hits,length,...(prepared?{absoluteStep,state:prepared.state}:{})});
+          step++;absoluteStep++;next+=length;
         }
         if(ctx.currentTime>=end) stop('finished');
       };
@@ -178,11 +182,18 @@ export function makeTransport(getSong, onTick, onStop) {
     const phase=context.currentTime-lastTick.time+(lastTick.step%4)*lastTick.length;
     return ((phase+beat/2)%beat)-beat/2;
   }
-  return { start,stop,beatOffset,update:()=>{if(graph) applyMix(graph,getSong());},
+  // A touch-drag can create the context before iOS grants user activation.
+  // Reuse that same context when a trusted touchend or tap arrives.
+  function resumePending() {
+    if(context && !active && context.state!=='running' && context.state!=='closed') {
+      context.resume().catch(()=>{});
+    }
+  }
+  return { start,stop,beatOffset,resumePending,update:()=>{if(graph) applyMix(graph,getSong());},
     get playing(){return active;}, get currentStep(){return lastStep;} };
 }
 
-export async function renderWav(song, rate=32000, voiceBlob=null) {
+export async function renderWav(song, rate=32000, voiceBlob=null, prepareStep) {
   const ctor=window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if(!ctor) throw Error('הדפדפן אינו תומך ביצוא שמע');
   const steps=totalBars(song)*16, length=60/song.bpm/4;
@@ -197,7 +208,7 @@ export async function renderWav(song, rate=32000, voiceBlob=null) {
     const src=context.createBufferSource(), gain=context.createGain();
     src.buffer=voice;gain.gain.value=.72;src.connect(gain);gain.connect(graph.filter);src.start(.02);
   }
-  for(let i=0;i<steps;i++) schedule(graph,song,i,.02+i*length,length);
+  for(let i=0;i<steps;i++) schedule(graph,song,i,.02+i*length,length,prepareStep?.(i));
   const rendered=await context.startRendering(), pcm=rendered.getChannelData(0);
   const bytes=new ArrayBuffer(44+pcm.length*2), view=new DataView(bytes);
   const write=(offset,str)=>{ for(let i=0;i<str.length;i++) view.setUint8(offset+i,str.charCodeAt(i)); };

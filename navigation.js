@@ -3,6 +3,7 @@ import {escape,heading,picture,safeRead} from './shared.js';
 export const rooms=[
  ['stage','הבמה המרכזית','לבנות ביט ולהוסיף לו נגנים','building_national_stadium','create'],
  ['studio','אולפן הדאב','לשמוע ולערוך את המיקס','building_tubbys','create'],
+ ['conductor','המנצח','ניסוי במגע עם כל הלהקה','building_national_stadium','create'],
  ['jukebox','הג׳וקבוקס','לנגן עיבודי בית ויצירות שלך','ui_icon_speaker','listen'],
  ['discover','גילוי מוזיקה','לשמוע גרוב ולקחת אותו לבמה','ui_icon_note','listen'],
  ['crosstune','תשבצי שירים','לזהות שיר ולפתור את הלוח','building_skateland','play'],
@@ -29,7 +30,7 @@ export function initialRoute(store){
  return returning?'discover':'intro';
 }
 export function tabFor(mode){
- if(['stage','studio','mix'].includes(mode))return 'stage';
+ if(['stage','studio','mix','conductor'].includes(mode))return 'stage';
  if(['ending','crate','record','profile'].includes(mode))return 'profile';
  if(['map','fishing','flights','legends'].includes(mode))return 'map';
  if(['discover','jukebox','cinema'].includes(mode))return 'discover';

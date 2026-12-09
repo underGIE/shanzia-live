@@ -44,7 +44,7 @@ async function render(event){
  previousRoom={route,origin:back.route};
  if(mode!=='intro'&&!store.getItem('intro.seen'))store.setItem('intro.seen','1');
  meters(store);
- if(['studio','stage','jukebox','crosstune','intro','discover','mix'].includes(mode))closeFilm();
+ if(['studio','stage','jukebox','crosstune','intro','discover','mix','conductor'].includes(mode))closeFilm();
  document.body.dataset.room=mode;
  nav.hidden=mode==='intro';document.querySelector('.mast').hidden=mode==='intro';
  if(!nav.hidden){
@@ -69,6 +69,7 @@ async function render(event){
  try{
    let dispose;
    if(mode==='intro'){const m=await import('./modules/intro/index.js');if(version!==revision)return;dispose=m.mountIntro(room,ctx);}
+   else if(mode==='conductor'){const m=await import('./modules/conductor/index.js');if(version!==revision)return;dispose=await m.mountConductor(room,ctx);}
    else if(mode==='discover'){const m=await import('./modules/discovery/index.js');if(version!==revision)return;dispose=await m.mountDiscovery(room,ctx,route);}
    else if(mode==='mix'||(mode==='stage'&&entry==='remix'&&!ctx.sharedSong)){const m=await import('./modules/mix/index.js');if(version!==revision)return;dispose=m.mountMix(room,ctx,mode==='mix'?entry:'');}
    else if(['map','fishing','flights','legends'].includes(mode)){const m=await import('./modules/world/index.js');if(version!==revision)return;dispose=await m.mountWorld(room,ctx,mode);}
