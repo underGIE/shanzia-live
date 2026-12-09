@@ -12,6 +12,10 @@ const limbs={
 function splitPoses(img,role) {
   const canvas=document.createElement('canvas'), w=img.naturalWidth,h=img.naturalHeight;
   canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
+  // These native atlas cells include a sliver of the adjacent musician at one edge.
+  const secondCell=img.src.endsWith('_1.png');
+  if(secondCell&&role!=='horns')c.clearRect(0,0,w,12);
+  if(role==='guitar'||role==='bass'||(role==='perc'&&secondCell))c.clearRect(0,0,4,h);
   const original=c.getImageData(0,0,w,h), frames=[original];
   for(const sign of [-.7,1]){
     const next=c.createImageData(w,h);

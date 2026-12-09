@@ -128,7 +128,8 @@ export function makeTransport(getSong, onTick, onStop) {
       onStop(reason);
     }
   }
-  async function start(repeat=true) {
+  async function start(repeat=true,maxSteps=Infinity) {
+    if(maxSteps!==Infinity && (!Number.isSafeInteger(maxSteps)||maxSteps<1))throw new RangeError('Preview length must be a positive number of steps');
     if(context) return;
     const ctor=window.AudioContext || window.webkitAudioContext;
     if(!ctor) throw Error('Web Audio אינו זמין בדפדפן הזה');
@@ -142,7 +143,7 @@ export function makeTransport(getSong, onTick, onStop) {
       let step=0, next=ctx.currentTime+.055, end=Infinity;
       const pump=()=>{
         if(token!==run) return;
-        const song=getSong(), total=totalBars(song)*16, length=60/song.bpm/4;
+        const song=getSong(), total=Math.min(totalBars(song)*16,maxSteps), length=60/song.bpm/4;
         // After a long browser stall, resume from now instead of scheduling a burst in the past.
         if(next<ctx.currentTime-.05) next=ctx.currentTime+.012;
         while(next<ctx.currentTime+.12 && Number.isFinite(next)) {
